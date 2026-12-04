@@ -33,10 +33,16 @@ test('同じ色を2つ：もう一度タップすると×2。場に3個以下な
     }),
   });
   await page.getByRole('button', { name: '続きから' }).click();
+  await expect(page.locator('.take-text')).toContainText('同じ色を2回タップで2つ');
   const ruby = page.locator('.slot[data-gem="ruby"]');
+  const sapphire = page.locator('.slot[data-gem="sapphire"]');
+  // 別の色を選んだあとでも、選んだ色をもう一度タップすれば×2（ほかの色は外れる）
   await ruby.click();
+  await sapphire.click();
   await ruby.click();
   await expect(ruby.locator('.slot-pick')).toHaveText('×2');
+  await expect(sapphire).toHaveAttribute('aria-pressed', 'false');
+  await expect(page.locator('.take-text')).toContainText('ルビー×2');
   await page.getByRole('button', { name: 'とる' }).click();
   await tab(page, '自分');
   await expect(page.locator('.pane-me .hold-ruby .hold-tokens')).toHaveText('2');
@@ -46,6 +52,7 @@ test('同じ色を2つ：もう一度タップすると×2。場に3個以下な
   await em.click();
   await em.click();
   await expect(em).toHaveAttribute('aria-pressed', 'false');
+  await expect(page.locator('.take-text')).toContainText('場に4個以上あるときだけ');
 });
 
 test('カードを買う：払う内訳が出て、点数と割引が増える', async ({ page }) => {

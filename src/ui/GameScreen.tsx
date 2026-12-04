@@ -83,8 +83,12 @@ export function GameScreen(props: GameScreenProps) {
     setHint(null);
     if (count === 2) setSel([]);
     else if (count === 1) {
-      if (sel.length === 1 && view.bank[g] >= 4) setSel([g, g]);
-      else setSel(sel.filter((x) => x !== g));
+      // 選んでいる色をもう一度タップ → 同じ色を2つ（ほかに選んでいた色は外す）
+      if (view.bank[g] >= 4) setSel([g, g]);
+      else {
+        setSel(sel.filter((x) => x !== g));
+        setHint(`同じ色を2つとれるのは、場に4個以上あるときだけです（${GEM_NAMES[g]}は残り${view.bank[g]}個）`);
+      }
     } else if (view.bank[g] <= 0) setHint(`${GEM_NAMES[g]}は場に残っていません`);
     else if (double) setSel([g]);
     else if (sel.length >= 3) setHint('ちがう色の宝石は3つまでです');
@@ -98,13 +102,13 @@ export function GameScreen(props: GameScreenProps) {
         : { type: 'TAKE_DIFFERENT', playerId: me, gems: sel };
   const takeOk = !!takeAction && canAct && isValidAction(view, takeAction);
   const need = differentCount(view);
-  let selText = 'とりたい宝石をタップ';
+  let selText = 'ちがう色を3つ、または同じ色を2回タップで2つ';
   if (sel.length > 0) {
     const names = sel.length === 2 && sel[0] === sel[1] ? `${GEM_NAMES[sel[0]]}×2` : sel.map((g) => GEM_NAMES[g]).join('・');
     selText = `選択中：${names}`;
     if (!(sel.length === 2 && sel[0] === sel[1])) {
       if (sel.length < need) selText += `（あと${need - sel.length}つ）`;
-      if (sel.length === 1 && view.bank[sel[0]] >= 4) selText += '　もう一度タップで同じ色を2つ';
+      if (sel.length === 1 && view.bank[sel[0]] >= 4) selText += '／もう一度タップで同じ色を2つ';
     }
   }
 
