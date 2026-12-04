@@ -27,5 +27,12 @@ export default defineConfig({
       url: `http://localhost:${PORT}/hoseki-kobo/`,
       reuseExistingServer: true,
     },
+    // 中継サーバー（relay/）を自分のPCで動かす。オンライン対戦のテスト（online-relay.spec.ts）で使う
+    {
+      command: 'npm --prefix relay run dev',
+      url: 'http://127.0.0.1:8788/health',
+      reuseExistingServer: true,
+      timeout: 90_000,
+    },
   ],
 });

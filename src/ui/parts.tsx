@@ -132,7 +132,7 @@ export function Holdings({ player, compact }: { player: Player; compact?: boolea
   );
 }
 
-export function PlayerHead({ player, active, me }: { player: Player; active: boolean; me?: boolean }) {
+export function PlayerHead({ player, active, me, offline }: { player: Player; active: boolean; me?: boolean; offline?: boolean }) {
   return (
     <div className="player-head">
       <span className="player-name">
@@ -140,6 +140,7 @@ export function PlayerHead({ player, active, me }: { player: Player; active: boo
         {player.name}
         {me && <span className="me-tag">あなた</span>}
         {!player.isHuman && <span className="cpu-tag">CPU</span>}
+        {offline && <span className="off-tag">通信切れ</span>}
       </span>
       <span className="player-pts" data-testid={`points-${player.id}`}>
         <b>{points(player)}</b>点

@@ -65,3 +65,24 @@ test('写真：宝石を戻す・結果', async ({ page }, info) => {
   await page.getByRole('dialog', { name: '結果' }).waitFor({ timeout: 60_000 });
   await page.screenshot({ path: `${dir}/7-result.png` });
 });
+
+test('写真：オンライン', async ({ context }, info) => {
+  const dir = `test-results/shots/${info.project.name}`;
+  const h = await context.newPage();
+  await h.addInitScript(() => (Math.random = () => 0));
+  await h.goto('./?net=local&cpuDelay=0');
+  await h.screenshot({ path: `${dir}/8-start-online.png`, fullPage: true });
+  await h.getByRole('button', { name: '部屋を作る' }).click();
+  await h.getByTestId('room-code').waitFor();
+  const g = await context.newPage();
+  await g.goto('./?net=local&cpuDelay=0&room=0000');
+  await g.getByLabel('あなたの名前').fill('アキ');
+  await g.screenshot({ path: `${dir}/9-join.png` });
+  await g.getByRole('button', { name: '参加する' }).click();
+  await h.getByTestId('members').getByText('アキ').waitFor();
+  await h.screenshot({ path: `${dir}/10-host-lobby.png`, fullPage: true });
+  await h.getByRole('button', { name: 'スタート' }).click();
+  await g.getByTestId('table').waitFor();
+  await g.waitForTimeout(500);
+  await g.screenshot({ path: `${dir}/11-guest-game.png` });
+});

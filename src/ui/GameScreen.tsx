@@ -14,7 +14,9 @@ import {
 import { MAX_RESERVED, MAX_TOKENS, WIN_POINTS } from '../game/state';
 import { GEMS, GEM_NAMES, TOKENS } from '../game/types';
 import type { Action, GameState, Gem as GemKind, Level, Token, TokenCounts } from '../game/types';
+import type { NetInfo } from '../net/stats';
 import { Gem } from './gems/Gem';
+import { NetBadge, NetSheet } from './NetBadge';
 import { CardBack, CardView, Holdings, OrderTile, PlayerHead, Sheet, gemsText } from './parts';
 import type { Settings } from './settings';
 import type { Speed } from './timeline';
@@ -45,12 +47,20 @@ export interface GameScreenProps {
   flashPlayer: number | null;
   /** CPU が考え中 */
   thinking: boolean;
+  /** オンラインの友達：操作を送って返事を待っている */
+  waiting?: boolean;
   onAction: (a: Action) => void;
   onSkip: () => void;
   settings: Settings;
   onSettings: (s: Settings) => void;
+  /** タイトルへ（オンラインでは部屋を出る） */
   onTitle: () => void;
-  onRematch: () => void;
+  /** 同じ顔ぶれでもう一度（オンラインではなし） */
+  onRematch?: () => void;
+  online?: 'host' | 'guest' | null;
+  /** 通信が切れている人の席 */
+  offline?: number[];
+  net?: NetInfo | null;
 }
 
 export function GameScreen(props: GameScreenProps) {
@@ -60,6 +70,8 @@ export function GameScreen(props: GameScreenProps) {
   const [hint, setHint] = useState<string | null>(null);
   const [pick, setPick] = useState<Pick | null>(null);
   const [menu, setMenu] = useState(false);
+  const [netOpen, setNetOpen] = useState(false);
+  const offline = props.offline ?? [];
 
   // 手番が変わったら選んでいたものを消す
   useEffect(() => {
@@ -143,7 +155,9 @@ export function GameScreen(props: GameScreenProps) {
   if (props.caption) status = props.caption;
   else if (view.phase === 'gameOver') status = 'ゲーム終了';
   else if (canAct) status = view.phase === 'action' ? 'あなたの番：宝石をとるか、カードを選んでください' : 'あなたの番';
+  else if (props.waiting) status = '送っています…';
   else if (props.thinking) status = `${currentP.name}が考え中…`;
+  else if (offline.includes(currentP.id)) status = `${currentP.name}の番（通信が切れています。戻るのを待っています）`;
   else status = `${currentP.name}の番`;
 
   const sparkleClass = props.settings.sparkle ? '' : ' still';
@@ -161,6 +175,7 @@ export function GameScreen(props: GameScreenProps) {
             <b>{points(meP)}</b>/{WIN_POINTS}点
           </span>
         )}
+        {props.net && <NetBadge net={props.net} onClick={() => setNetOpen(true)} />}
         <button type="button" className="icon-btn" aria-label="設定" onClick={() => setMenu(true)}>
           ⚙
         </button>
@@ -282,7 +297,7 @@ export function GameScreen(props: GameScreenProps) {
                 className={`player-box${p.id === view.current && view.phase !== 'gameOver' ? ' current' : ''}${props.flashPlayer === p.id ? ' flash' : ''}`}
                 data-testid={`player-${p.id}`}
               >
-                <PlayerHead player={p} active={p.id === view.current && view.phase !== 'gameOver'} />
+                <PlayerHead player={p} active={p.id === view.current && view.phase !== 'gameOver'} offline={offline.includes(p.id)} />
                 <Holdings player={p} compact />
                 <div className="other-extra">
                   <span className="muted small">
@@ -362,12 +377,17 @@ export function GameScreen(props: GameScreenProps) {
         </div>
       )}
 
-      {view.phase === 'gameOver' && !props.caption && <GameOver view={view} me={me} onTitle={props.onTitle} onRematch={props.onRematch} />}
+      {view.phase === 'gameOver' && !props.caption && (
+        <GameOver view={view} me={me} online={!!props.online} onTitle={props.onTitle} onRematch={props.onRematch} />
+      )}
+
+      {netOpen && props.net && <NetSheet net={props.net} onClose={() => setNetOpen(false)} />}
 
       {menu && (
         <SettingsMenu
           settings={props.settings}
           onChange={props.onSettings}
+          online={!!props.online}
           onClose={() => setMenu(false)}
           onTitle={() => {
             setMenu(false);
@@ -625,7 +645,19 @@ function DiscardPanel({ view, me, onAction }: { view: GameState; me: number; onA
 
 // ---------------------------------------------------------------- 終わり
 
-function GameOver({ view, me, onTitle, onRematch }: { view: GameState; me: number | null; onTitle: () => void; onRematch: () => void }) {
+function GameOver({
+  view,
+  me,
+  online,
+  onTitle,
+  onRematch,
+}: {
+  view: GameState;
+  me: number | null;
+  online: boolean;
+  onTitle: () => void;
+  onRematch?: () => void;
+}) {
   const winners = view.winners.length ? view.winners : computeWinners(view);
   const ranked = [...view.players].sort((a, b) => points(b) - points(a) || a.cards.length - b.cards.length);
   const iWon = me !== null && winners.includes(me);
@@ -647,11 +679,13 @@ function GameOver({ view, me, onTitle, onRematch }: { view: GameState; me: numbe
         </ol>
         <p className="muted small">同点のときは、買ったカードが少ない人の勝ち</p>
         <div className="sheet-actions">
-          <button type="button" className="btn gold" onClick={onRematch}>
-            同じ顔ぶれでもう一度
-          </button>
-          <button type="button" className="btn" onClick={onTitle}>
-            タイトルへ
+          {onRematch && (
+            <button type="button" className="btn gold" onClick={onRematch}>
+              同じ顔ぶれでもう一度
+            </button>
+          )}
+          <button type="button" className={`btn${onRematch ? '' : ' gold'}`} onClick={onTitle}>
+            {online ? '部屋を出てタイトルへ' : 'タイトルへ'}
           </button>
         </div>
       </div>
@@ -670,11 +704,13 @@ const SPEED_LABELS: { id: Speed; label: string }[] = [
 function SettingsMenu({
   settings,
   onChange,
+  online,
   onClose,
   onTitle,
 }: {
   settings: Settings;
   onChange: (s: Settings) => void;
+  online: boolean;
   onClose: () => void;
   onTitle: () => void;
 }) {
@@ -708,7 +744,7 @@ function SettingsMenu({
       </label>
       <div className="sheet-actions">
         <button type="button" className="btn" onClick={onTitle}>
-          タイトルに戻る（続きから遊べます）
+          {online ? '部屋を出る' : 'タイトルに戻る（続きから遊べます）'}
         </button>
         <button type="button" className="btn ghost" onClick={onClose}>
           閉じる

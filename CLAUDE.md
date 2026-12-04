@@ -25,3 +25,8 @@
   - CSS の注意：`svg.gem` が width:100% なので、宝石の大きさを変えるときは `svg.gem.xxx` と書く（`.xxx` だけだと負ける）
   - e2e：`e2e/play.spec.ts`（10件×PC/スマホ）、`e2e/shots.spec.ts`（写真を test-results/shots/ に保存。目で確認用）
   - まだ：飛ぶ演出・効果音（ステップ4）、遊び方のページ（ステップ5）
+- ステップ3（オンライン対戦）完了（2026-12-05）
+  - `src/net/`：サイコロタウンの仕組みをそのまま（PeerJS は消した。CPU が指し示す pick・遊ぶバージョンの options もなし）。ホストが applyAction と CPU を持ち、状態と events を配る
+  - 中継サーバー `relay/`（Cloudflare Workers + Durable Objects）：`wss://hoseki-kobo-relay.saikoro-town-relay.workers.dev`（サイコロタウンと同じアカウント・別の Worker）。relay の変更は `cd relay && npx wrangler deploy`（git push では反映されない）。自分のPCでは 8788 番（サイコロタウンは 8787）
+  - App：オンラインのゲームは保存しない。友達は操作を送ってから3秒は押せない（返事がなければまた押せる）。結果画面はオンラインだと「部屋を出てタイトルへ」だけ
+  - e2e：`online.spec.ts`（2タブ・?net=local）、`online-relay.spec.ts`（別ブラウザ・自分のPCの中継サーバー。回線切れも）。本番の中継サーバーで：`E2E_RELAY=wss://hoseki-kobo-relay.saikoro-town-relay.workers.dev npx playwright test e2e/online-relay.spec.ts`

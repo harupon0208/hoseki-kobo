@@ -1175,3 +1175,131 @@ svg.gem.hold-gem {
   height: 22px;
   accent-color: var(--gold);
 }
+
+/* ---------------------------------------------------------------- オンライン */
+.start-gems.small {
+  max-width: 260px;
+  margin: 0 auto;
+  grid-template-columns: repeat(5, 1fr);
+}
+.title.small {
+  font-size: 30px;
+}
+.text-input {
+  width: 100%;
+  font: inherit;
+  font-size: 16px;
+  color: var(--ink);
+  background: rgba(0, 0, 0, 0.35);
+  border: 1px solid rgba(217, 181, 98, 0.35);
+  border-radius: 8px;
+  padding: 9px 10px;
+}
+.code-input {
+  font-size: 28px;
+  letter-spacing: 0.4em;
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+}
+.join-form {
+  display: grid;
+  gap: 10px;
+}
+.code-card {
+  display: grid;
+  gap: 6px;
+  justify-items: center;
+  text-align: center;
+  padding: 12px;
+  border-radius: 12px;
+  background: rgba(0, 0, 0, 0.3);
+  box-shadow: inset 0 0 0 1px rgba(217, 181, 98, 0.35);
+}
+.code-card p {
+  margin: 0;
+}
+.room-code {
+  font-family: var(--font-display);
+  font-weight: 800;
+  font-size: 44px;
+  letter-spacing: 0.25em;
+  color: var(--gold);
+  font-variant-numeric: tabular-nums;
+}
+.invite-url {
+  font-size: 11px;
+  color: var(--muted);
+  word-break: break-all;
+}
+.members {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 6px;
+}
+.members li {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 8px 12px;
+  border-radius: 10px;
+  background: rgba(0, 0, 0, 0.25);
+}
+.members li.off,
+.members li.cpu {
+  color: var(--muted);
+}
+.members .tag {
+  font-size: 11px;
+  color: var(--muted);
+}
+.off-tag {
+  font-size: 10px;
+  padding: 0 6px;
+  border-radius: 6px;
+  background: rgba(255, 158, 138, 0.18);
+  color: var(--warn);
+  font-weight: 400;
+}
+.conn-banner {
+  position: fixed;
+  top: calc(env(safe-area-inset-top, 0px) + 6px);
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 50;
+  padding: 6px 14px;
+  border-radius: 999px;
+  background: rgba(143, 29, 39, 0.92);
+  color: #fff;
+  font-size: 13px;
+  font-weight: 700;
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.4);
+}
+.net-badge {
+  appearance: none;
+  border: 0;
+  cursor: pointer;
+  padding: 3px 8px;
+  border-radius: 999px;
+  font-size: 12px;
+  background: rgba(159, 224, 181, 0.12);
+  box-shadow: inset 0 0 0 1px rgba(159, 224, 181, 0.4);
+  white-space: nowrap;
+}
+.net-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 6px;
+}
+.net-list li {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 12px;
+  padding: 8px 10px;
+  border-radius: 10px;
+  background: rgba(0, 0, 0, 0.25);
+  font-size: 13px;
+}

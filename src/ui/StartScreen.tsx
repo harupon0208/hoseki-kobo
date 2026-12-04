@@ -16,10 +16,14 @@ export function StartScreen({
   hasSave,
   onStart,
   onContinue,
+  onHostRoom,
+  onJoinRoom,
 }: {
   hasSave: boolean;
   onStart: (seats: SeatConfig[]) => void;
   onContinue: () => void;
+  onHostRoom: () => void;
+  onJoinRoom: () => void;
 }) {
   const [seats, setSeats] = useState<SeatConfig[]>(() => defaultSeats(2));
   const setCount = (n: number) => {
@@ -89,6 +93,19 @@ export function StartScreen({
         <button type="button" className={`btn wide${hasSave ? '' : ' gold'}`} disabled={!ok} onClick={() => onStart(seats.map((s) => ({ ...s, name: s.name.trim() })))}>
           はじめる
         </button>
+      </section>
+
+      <section className="setup" aria-label="オンライン">
+        <h2>友達とオンラインで</h2>
+        <p className="muted small">別々のスマホで遊びます。ひとりが部屋を作り、ほかの人は部屋コードで入ります。</p>
+        <div className="sheet-actions">
+          <button type="button" className="btn" onClick={onHostRoom}>
+            部屋を作る
+          </button>
+          <button type="button" className="btn" onClick={onJoinRoom}>
+            部屋に入る
+          </button>
+        </div>
       </section>
     </div>
   );
