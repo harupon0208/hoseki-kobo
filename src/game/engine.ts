@@ -82,6 +82,14 @@ export function payment(p: Player, card: CardDef): Partial<TokenCounts> | null {
   return pay;
 }
 
+/** オパールまで使っても、あと何個足りないか（買えるなら 0） */
+export function shortfall(p: Player, card: CardDef): number {
+  const b = bonuses(p);
+  let short = 0;
+  for (const g of GEMS) short += Math.max(0, card.cost[g] - b[g] - p.tokens[g]);
+  return Math.max(0, short - p.tokens.opal);
+}
+
 export function canAfford(p: Player, card: CardDef): boolean {
   return payment(p, card) !== null;
 }
