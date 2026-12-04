@@ -1,0 +1,485 @@
+<title>宝石工房の見本</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Shippori+Mincho+B1:wght@600;800&family=Zen+Kaku+Gothic+New:wght@400;700&display=swap">
+<style>
+/* Layout: 濃紺のベルベットを敷いた作業台。上から 材料置き場 → ジュエリーカード → 特別注文。スマホ1列、PCは中央寄せ */
+:root {
+  --velvet: #0d1830;
+  --velvet-deep: #060b17;
+  --velvet-lift: #1a2a4b;
+  --ink: #ece6d6;
+  --muted: #9ba5ba;
+  --gold: #d9b562;
+  --gold-dim: #8b7440;
+  --paper: #efe5cc;
+  --paper-ink: #3b2d16;
+  --wax: #8f1d27;
+  --select: #f4d98a;
+  --font-display: "Shippori Mincho B1", "Hiragino Mincho ProN", "Yu Mincho", serif;
+  --font-body: "Zen Kaku Gothic New", "Hiragino Sans", "Yu Gothic", system-ui, sans-serif;
+  color-scheme: dark;
+}
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  color: var(--ink);
+  font-family: var(--font-body);
+  font-size: 14px;
+  line-height: 1.7;
+  background-color: var(--velvet-deep);
+  background-image:
+    url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='180' height='180'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 .55  0 0 0 0 .65  0 0 0 0 .9  0 0 0 .09 0'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>"),
+    radial-gradient(ellipse 120% 70% at 50% 0%, var(--velvet-lift), var(--velvet) 55%, var(--velvet-deep));
+  background-attachment: fixed;
+  min-height: 100vh;
+}
+.wrap {
+  max-width: 920px;
+  margin: 0 auto;
+  padding-block: 28px 56px;
+  padding-left: max(16px, env(safe-area-inset-left, 0px));
+  padding-right: max(16px, env(safe-area-inset-right, 0px));
+  display: grid;
+  gap: 36px;
+}
+header.top { display: grid; gap: 6px; }
+.eyebrow { font-size: 11px; letter-spacing: .2em; color: var(--gold); }
+h1 {
+  margin: 0;
+  font-family: var(--font-display);
+  font-weight: 800;
+  font-size: clamp(28px, 7vw, 40px);
+  line-height: 1.2;
+  letter-spacing: .06em;
+  text-wrap: balance;
+}
+.lede { margin: 0; color: var(--muted); max-width: 36em; }
+h2 {
+  margin: 0 0 4px;
+  font-family: var(--font-display);
+  font-weight: 600;
+  font-size: 19px;
+  letter-spacing: .08em;
+  display: flex; align-items: baseline; gap: 10px; flex-wrap: wrap;
+}
+h2 small { font-family: var(--font-body); font-size: 12px; color: var(--muted); letter-spacing: 0; font-weight: 400; }
+section { display: grid; gap: 14px; }
+.rule { height: 1px; background: linear-gradient(90deg, transparent, var(--gold-dim), transparent); opacity: .6; }
+
+/* ---- 宝石 ---- */
+svg.gem { display: block; width: 100%; height: auto; overflow: visible; }
+.sweep { animation: sweep 6.5s ease-in-out infinite; }
+@keyframes sweep { 0% { transform: translateX(-2.8px); } 32% { transform: translateX(2.8px); } 100% { transform: translateX(2.8px); } }
+.twinkle { transform-box: fill-box; transform-origin: center; opacity: 0; animation: twinkle 4.8s ease-in-out infinite; }
+@keyframes twinkle { 0%, 66%, 100% { opacity: 0; transform: scale(.2) rotate(0deg); } 76% { opacity: 1; transform: scale(1) rotate(20deg); } 86% { opacity: 0; transform: scale(.3) rotate(40deg); } }
+.opal-play { animation: opal 10s linear infinite; }
+@keyframes opal { from { filter: hue-rotate(0deg); } to { filter: hue-rotate(360deg); } }
+body.still .sweep, body.still .twinkle, body.still .opal-play { animation: none; }
+body.still .sweep { opacity: 0; }
+@media (prefers-reduced-motion: reduce) {
+  .sweep, .twinkle, .opal-play { animation: none; }
+  .sweep { opacity: 0; }
+}
+
+.tray {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 10px;
+  padding: 14px 10px;
+  border-radius: 14px;
+  background: radial-gradient(ellipse at 50% 30%, rgba(255,255,255,.04), rgba(0,0,0,.25));
+  box-shadow: inset 0 2px 10px rgba(0,0,0,.55), inset 0 0 0 1px rgba(217,181,98,.18);
+}
+@media (min-width: 640px) { .tray { grid-template-columns: repeat(6, minmax(0, 1fr)); padding: 18px; } }
+.slot {
+  appearance: none; border: 0; background: none; color: inherit; font: inherit; cursor: pointer;
+  display: grid; justify-items: center; gap: 2px; padding: 8px 4px 6px; border-radius: 12px; position: relative;
+  transition: background .2s, transform .2s;
+}
+.slot:hover { background: rgba(255,255,255,.04); }
+.slot:focus-visible { outline: 2px solid var(--select); outline-offset: 2px; }
+.slot .stone { width: min(84px, 100%); transition: transform .25s; }
+.slot[aria-pressed="true"] { background: rgba(244,217,138,.1); box-shadow: inset 0 0 0 1.5px var(--select); }
+.slot[aria-pressed="true"] .stone { transform: translateY(-4px) scale(1.06); }
+.slot .count {
+  position: absolute; top: 6px; right: 6px;
+  min-width: 22px; height: 22px; padding: 0 6px; border-radius: 11px;
+  background: rgba(6,11,23,.8); box-shadow: inset 0 0 0 1px var(--gold-dim);
+  font-size: 12px; font-weight: 700; line-height: 22px; font-variant-numeric: tabular-nums;
+}
+.slot .name { font-weight: 700; font-size: 13px; }
+.slot .cut { font-size: 10.5px; color: var(--muted); line-height: 1.3; text-align: center; }
+.takebar { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+.takebar p { margin: 0; color: var(--muted); font-size: 13px; min-width: 0; }
+.btn {
+  appearance: none; border: 0; cursor: pointer; font: inherit; font-weight: 700;
+  padding: 10px 26px; border-radius: 999px; color: #2b1f08;
+  background: linear-gradient(180deg, #f6dc94, #c99a3b);
+  box-shadow: 0 2px 0 #7a5a18, 0 6px 16px rgba(0,0,0,.4);
+}
+.btn:disabled { filter: grayscale(.8) brightness(.6); cursor: default; }
+.btn:focus-visible { outline: 2px solid var(--ink); outline-offset: 3px; }
+.toast { min-height: 1.7em; margin: 0; font-size: 13px; color: var(--select); }
+
+/* ---- カード ---- */
+.cards { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
+@media (min-width: 640px) { .cards { gap: 18px; max-width: 640px; } }
+.card {
+  aspect-ratio: 5 / 7; max-width: 100%;
+  border-radius: 10px; padding: 7px 7px 8px;
+  display: grid; grid-template-rows: auto 1fr auto auto; gap: 2px;
+  position: relative;
+  box-shadow: inset 0 0 0 1px rgba(217,181,98,.55), inset 0 0 0 4px rgba(0,0,0,.25), inset 0 0 0 5px rgba(217,181,98,.25), 0 10px 22px rgba(0,0,0,.5);
+  container-type: inline-size;
+}
+.card.lv1 { background: linear-gradient(165deg, #23352f, #101b18 70%); }
+.card.lv2 { background: linear-gradient(165deg, #222b48, #0f1527 70%); }
+.card.lv3 { background: linear-gradient(165deg, #3a2240, #190e1d 70%); }
+.card .head { display: flex; align-items: flex-start; justify-content: space-between; gap: 4px; }
+.card .pts { font-family: var(--font-display); font-weight: 800; font-size: clamp(18px, 17cqw, 30px); line-height: 1; color: var(--gold); text-shadow: 0 1px 0 #000; min-width: 1ch; }
+.card .lv { font-size: clamp(9px, 8cqw, 12px); color: var(--muted); letter-spacing: .1em; padding-top: 2px; }
+.card .bonus { width: clamp(20px, 22cqw, 36px); }
+.card .art { width: 100%; height: 100%; display: block; min-height: 0; }
+.card h3 { margin: 0; font-family: var(--font-display); font-weight: 600; font-size: clamp(10px, 10cqw, 15px); line-height: 1.3; text-align: center; }
+.card .kind { margin: 0; font-size: clamp(8.5px, 7.5cqw, 11px); color: var(--muted); text-align: center; line-height: 1.2; }
+.card .cost { list-style: none; margin: 4px 0 0; padding: 4px 0 0; border-top: 1px solid rgba(217,181,98,.25); display: flex; justify-content: center; gap: 4px; flex-wrap: wrap; }
+.card .cost li { display: flex; align-items: center; gap: 1px; font-weight: 700; font-size: clamp(10px, 9.5cqw, 14px); font-variant-numeric: tabular-nums; }
+.card .cost .ic { width: clamp(13px, 13cqw, 20px); }
+.card.affordable { box-shadow: inset 0 0 0 1px rgba(217,181,98,.55), inset 0 0 0 4px rgba(0,0,0,.25), inset 0 0 0 5px rgba(217,181,98,.25), 0 0 0 2px var(--select), 0 0 22px rgba(244,217,138,.45); }
+.card .chip { position: absolute; left: 50%; bottom: -10px; transform: translateX(-50%); padding: 0 8px; border-radius: 999px; background: var(--select); color: #2b1f08; font-size: 11px; font-weight: 700; white-space: nowrap; }
+.cardnote { margin: 6px 0 0; font-size: 12px; color: var(--muted); }
+
+/* ---- 特別注文 ---- */
+.orders { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 250px), 1fr)); gap: 12px; }
+.order {
+  position: relative; display: grid; gap: 6px;
+  padding: 14px 64px 14px 16px; border-radius: 6px;
+  color: var(--paper-ink);
+  background:
+    radial-gradient(ellipse at 20% 0%, rgba(255,255,255,.5), transparent 60%),
+    linear-gradient(170deg, var(--paper), #d9caa2);
+  box-shadow: 0 8px 20px rgba(0,0,0,.45), inset 0 0 0 1px rgba(90,60,20,.25);
+}
+.order h3 { margin: 0; font-family: var(--font-display); font-weight: 800; font-size: 16px; letter-spacing: .05em; }
+.order p { margin: 0; font-size: 12px; }
+.order .need { display: flex; gap: 10px; flex-wrap: wrap; }
+.order .need span { display: flex; align-items: center; gap: 3px; font-weight: 700; font-variant-numeric: tabular-nums; }
+.order .need .ic { width: 22px; }
+.seal {
+  position: absolute; right: 12px; top: 50%; transform: translateY(-50%);
+  width: 46px; height: 46px; border-radius: 50%;
+  display: grid; place-items: center;
+  font-family: var(--font-display); font-weight: 800; font-size: 20px; color: #f3d6c8;
+  background: radial-gradient(circle at 35% 30%, #c2414b, var(--wax) 55%, #5a0f17);
+  box-shadow: 0 2px 4px rgba(0,0,0,.4), inset 0 0 0 3px rgba(0,0,0,.15);
+}
+
+/* ---- 設定 ---- */
+.settings { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; font-size: 13px; color: var(--muted); }
+.settings label { display: inline-flex; align-items: center; gap: 8px; cursor: pointer; color: var(--ink); }
+.settings input { width: 18px; height: 18px; accent-color: var(--gold); }
+.checklist { margin: 0; padding-left: 1.2em; color: var(--muted); font-size: 13px; display: grid; gap: 2px; }
+</style>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
+  <defs>
+    <radialGradient id="gemShadow"><stop offset="0" stop-color="#000" stop-opacity=".6"/><stop offset="1" stop-color="#000" stop-opacity="0"/></radialGradient>
+    <linearGradient id="sweepGrad" x1="0" x2="1" y1="0" y2="0"><stop offset="0" stop-color="#fff" stop-opacity="0"/><stop offset=".5" stop-color="#fff" stop-opacity=".55"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient>
+    <radialGradient id="opalVeil" cx=".45" cy=".4" r=".7"><stop offset=".55" stop-color="#fff" stop-opacity="0"/><stop offset="1" stop-color="#e8eef8" stop-opacity=".55"/></radialGradient>
+    <linearGradient id="gold" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff2c2"/><stop offset=".28" stop-color="#e2b754"/><stop offset=".55" stop-color="#94691a"/><stop offset=".8" stop-color="#f3d27a"/><stop offset="1" stop-color="#8a6418"/></linearGradient>
+    <radialGradient id="goldBall" cx=".35" cy=".3" r=".7"><stop offset="0" stop-color="#fff6d6"/><stop offset=".5" stop-color="#d9ad4c"/><stop offset="1" stop-color="#6f500f"/></radialGradient>
+    <radialGradient id="pearl" cx=".35" cy=".3" r=".75"><stop offset="0" stop-color="#ffffff"/><stop offset=".55" stop-color="#ebe4da"/><stop offset="1" stop-color="#9d958a"/></radialGradient>
+  </defs>
+</svg>
+
+<div class="wrap">
+  <header class="top">
+    <span class="eyebrow">見本ページ ・ 見た目の確認用</span>
+    <h1>宝石工房</h1>
+    <p class="lede">ゲームで使う宝石とカードの見た目だけを並べました。宝石はコードで描いていて、カットの面ごとに光り方を変えています。ときどき光が走ります。</p>
+  </header>
+
+  <section aria-labelledby="h-tray">
+    <h2 id="h-tray">材料置き場 <small>タップで選べます（ちがう色を3つまで）</small></h2>
+    <div class="tray" id="tray"></div>
+    <div class="takebar">
+      <p id="selText">まだ選んでいません</p>
+      <button class="btn" id="takeBtn" disabled>とる</button>
+    </div>
+    <p class="toast" id="toast" role="status"></p>
+  </section>
+
+  <div class="rule"></div>
+
+  <section aria-labelledby="h-cards">
+    <h2 id="h-cards">ジュエリーカード <small>左上が点数、右上が「ずっと割引になる宝石」、下が必要な宝石</small></h2>
+    <div class="cards" id="cards"></div>
+    <p class="cardnote">いちばん左のカードは「今の自分で買える」ときの光り方の見本です。</p>
+  </section>
+
+  <div class="rule"></div>
+
+  <section aria-labelledby="h-orders">
+    <h2 id="h-orders">特別注文 <small>必要な宝石のカードがそろうと受注して +3点</small></h2>
+    <div class="orders" id="orders"></div>
+  </section>
+
+  <div class="rule"></div>
+
+  <section aria-labelledby="h-check">
+    <h2 id="h-check">見てほしいところ</h2>
+    <ul class="checklist">
+      <li>宝石がそれぞれ見分けられるか（色と形の両方）</li>
+      <li>リアルさはこのくらいでよいか、もっと光らせるか、落ち着かせるか</li>
+      <li>スマホで見たとき、カードの字や必要な宝石の数が読めるか</li>
+    </ul>
+    <div class="settings">
+      <label for="motion"><input type="checkbox" id="motion" checked> きらめきを動かす</label>
+    </div>
+  </section>
+</div>
+
+<script>
+(() => {
+  const D = Math.PI / 180;
+  let uid = 0;
+  const GEMS = {
+    ruby:     { name: 'ルビー',     cut: 'オーバル',         h: 350, s: 85, l: 0,  shape: 'oval',    count: 7 },
+    sapphire: { name: 'サファイア', cut: 'クッション',       h: 222, s: 80, l: -2, shape: 'cushion', count: 7 },
+    emerald:  { name: 'エメラルド', cut: 'エメラルドカット', h: 152, s: 72, l: 0,  shape: 'step',    count: 6 },
+    amethyst: { name: 'アメジスト', cut: 'ペアシェイプ',     h: 280, s: 55, l: 6,  shape: 'pear',    count: 7 },
+    topaz:    { name: 'トパーズ',   cut: 'ラウンドブリリアント', h: 38, s: 92, l: 10, shape: 'round', count: 5 },
+    opal:     { name: 'オパール',   cut: 'カボション（何にでもなる）', count: 5 }
+  };
+  const hsl = (h, s, l) => `hsl(${h} ${Math.max(0, s)}% ${Math.max(6, Math.min(90, l)).toFixed(1)}%)`;
+  const rnd = i => { const x = Math.sin(i * 127.1 + 31.7) * 43758.5453; return x - Math.floor(x); };
+  const poly = pts => pts.map(p => p[0].toFixed(3) + ',' + p[1].toFixed(3)).join(' ');
+
+  const SHAPES = {
+    round: (x, y) => [x, y],
+    oval: (x, y) => [x * .74, y],
+    cushion: (x, y) => {
+      const r = Math.hypot(x, y), a = Math.atan2(y, x);
+      const k = 1 / Math.pow(Math.abs(Math.cos(a)) ** 4 + Math.abs(Math.sin(a)) ** 4, .25);
+      return [r * k * .84 * Math.cos(a), r * k * .84 * Math.sin(a)];
+    },
+    pear: (x, y) => {
+      const t = (y + 1) / 2;
+      const m = .35 + .65 * Math.pow(Math.sin(t * Math.PI / 2), .6);
+      return [x * .8 * m, y];
+    }
+  };
+
+  function brilliant(f) {
+    const P = (r, deg) => f(r * Math.cos(deg * D), r * Math.sin(deg * D));
+    const T = [], S = [], G = [];
+    for (let i = 0; i < 8; i++) { T.push(P(.5, i * 45 - 90)); S.push(P(.74, (i + .5) * 45 - 90)); }
+    for (let j = 0; j < 16; j++) G.push(P(1, j * 22.5 - 90));
+    const facets = [{ kind: 'table', pts: T }];
+    for (let i = 0; i < 8; i++) {
+      facets.push({ kind: 'star', pts: [T[i], T[(i + 1) % 8], S[i]] });
+      facets.push({ kind: 'kite', pts: [T[i], S[(i + 7) % 8], G[2 * i], S[i]] });
+      facets.push({ kind: 'girdle', pts: [S[i], G[2 * i], G[2 * i + 1]] });
+      facets.push({ kind: 'girdle', pts: [S[i], G[2 * i + 1], G[(2 * i + 2) % 16]] });
+    }
+    return {
+      facets, outline: G,
+      glare: [P(.46, 200), P(.46, 245), P(.22, 235), P(.22, 210)],
+      spark: P(.66, 228)
+    };
+  }
+
+  function stepCut() {
+    const ring = d => { const W = .7 - d, H = 1 - d, c = .24 - d * .45;
+      return [[-W + c, -H], [W - c, -H], [W, -H + c], [W, H - c], [W - c, H], [-W + c, H], [-W, H - c], [-W, -H + c]]; };
+    const R = [0, .1, .2, .3].map(ring);
+    const facets = [];
+    for (let k = 0; k < 3; k++) for (let i = 0; i < 8; i++) {
+      const j = (i + 1) % 8;
+      facets.push({ kind: 'step', ring: k, pts: [R[k][i], R[k][j], R[k + 1][j], R[k + 1][i]] });
+    }
+    facets.push({ kind: 'table', pts: R[3] });
+    return { facets, outline: R[0], glare: [[-.3, -.6], [.05, -.6], [-.15, -.15], [-.3, -.15]], spark: [-.44, -.8] };
+  }
+
+  function shade(f, i, g) {
+    const c = f.pts.reduce((a, p) => [a[0] + p[0], a[1] + p[1]], [0, 0]).map(v => v / f.pts.length);
+    const n = Math.hypot(c[0], c[1]) || 1;
+    const dot = (-.6 * c[0] - .8 * c[1]) / n;
+    let L = { star: 50 + 16 * dot, kite: 34 - 18 * dot, girdle: 27 + 22 * dot }[f.kind];
+    if (f.kind === 'step') L = 24 + f.ring * 8 + 20 * dot * (f.ring % 2 ? -1 : 1);
+    L += (rnd(i * 3.1 + g.h) * 2 - 1) * 9 + g.l;
+    if (rnd(i * 7.7 + g.h * .3) > .9) L += 24;
+    return L;
+  }
+
+  function sparkle(x, y, r, delay) {
+    const q = r * .18;
+    return `<path class="twinkle" style="animation-delay:${delay.toFixed(2)}s" fill="#fff" d="M${x} ${y - r}L${x + q} ${y - q}L${x + r} ${y}L${x + q} ${y + q}L${x} ${y + r}L${x - q} ${y + q}L${x - r} ${y}L${x - q} ${y - q}Z"/>`;
+  }
+
+  function opalInner(id, plain) {
+    const blobs = [['#35d07f', -.3, .15, .32], ['#2f7dff', .25, -.3, .3], ['#d94bd0', .3, .45, .22], ['#ff8f3a', -.2, .62, .22], ['#3fe0e6', -.25, -.52, .22], ['#b6f03c', .35, .05, .16], ['#5b5cff', -.45, -.1, .16]];
+    return `<defs>
+      <radialGradient id="${id}b" cx=".4" cy=".35" r=".75"><stop offset="0" stop-color="#f6f8fb"/><stop offset=".55" stop-color="#cbd7e6"/><stop offset="1" stop-color="#7c8ca6"/></radialGradient>
+      <clipPath id="${id}c"><ellipse rx=".8" ry="1"/></clipPath>
+      <filter id="${id}f" x="-1" y="-1" width="3" height="3"><feGaussianBlur stdDeviation=".08"/></filter>
+      <filter id="${id}h" x="-1" y="-1" width="3" height="3"><feGaussianBlur stdDeviation=".04"/></filter>
+    </defs>
+    <ellipse cx=".06" cy="1.13" rx=".78" ry=".13" fill="url(#gemShadow)"/>
+    <ellipse rx=".8" ry="1" fill="url(#${id}b)"/>
+    <g clip-path="url(#${id}c)">
+      <g class="${plain ? '' : 'opal-play'}"><g filter="url(#${id}f)" opacity=".72">${blobs.map(b => `<circle cx="${b[1]}" cy="${b[2]}" r="${b[3]}" fill="${b[0]}"/>`).join('')}</g></g>
+      <ellipse rx=".8" ry="1" fill="url(#opalVeil)"/>
+    </g>
+    <ellipse cx="-.28" cy="-.5" rx=".26" ry=".12" transform="rotate(-35 -.28 -.5)" fill="#fff" opacity=".85" filter="url(#${id}h)"/>
+    <ellipse rx=".8" ry="1" fill="none" stroke="#5f6f88" stroke-width=".03"/>
+    ${plain ? '' : sparkle(-.42, -.62, .2, rnd(uid) * 4)}`;
+  }
+
+  function gemInner(key, plain) {
+    const g = GEMS[key];
+    const id = 'g' + (uid++);
+    if (key === 'opal') return opalInner(id, plain);
+    const geo = g.shape === 'step' ? stepCut() : brilliant(SHAPES[g.shape]);
+    let s = `<defs>
+      <linearGradient id="${id}t" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="${hsl(g.h, g.s, 66 + g.l)}"/><stop offset=".5" stop-color="${hsl(g.h, g.s, 36 + g.l)}"/><stop offset="1" stop-color="${hsl(g.h, g.s, 20 + g.l)}"/></linearGradient>
+      <clipPath id="${id}c"><polygon points="${poly(geo.outline)}"/></clipPath>
+    </defs>
+    <ellipse cx=".06" cy="1.13" rx=".8" ry=".13" fill="url(#gemShadow)"/>
+    <polygon points="${poly(geo.outline)}" fill="${hsl(g.h, g.s, 14 + g.l)}"/>`;
+    geo.facets.forEach((f, i) => {
+      const fill = f.kind === 'table' ? `url(#${id}t)` : hsl(g.h, g.s, shade(f, i, g));
+      s += `<polygon points="${poly(f.pts)}" fill="${fill}" stroke="${hsl(g.h, g.s - 25, 82)}" stroke-opacity=".22" stroke-width=".012" stroke-linejoin="round"/>`;
+    });
+    s += `<polygon points="${poly(geo.glare)}" fill="#fff" opacity=".2"/>`;
+    s += `<polygon points="${poly(geo.outline)}" fill="none" stroke="${hsl(g.h, g.s, 10)}" stroke-width=".03" stroke-linejoin="round"/>`;
+    if (!plain) {
+      s += `<g clip-path="url(#${id}c)"><g transform="rotate(18)"><rect class="sweep" style="animation-delay:${(-rnd(uid * 1.3) * 6).toFixed(2)}s" x="-.35" y="-1.7" width=".7" height="3.4" fill="url(#sweepGrad)"/></g></g>`;
+      s += sparkle(geo.spark[0], geo.spark[1], .22, rnd(uid + 3) * 4.8);
+    }
+    return s;
+  }
+
+  const VB = '-1.25 -1.25 2.5 2.6';
+  const gemSVG = (key, plain) => `<svg class="gem" viewBox="${VB}" aria-hidden="true">${gemInner(key, plain)}</svg>`;
+  const nest = (key, cx, cy, w) => `<svg x="${cx - w / 2}" y="${cy - w * .5}" width="${w}" height="${w * 1.04}" viewBox="${VB}">${gemInner(key, false)}</svg>`;
+
+  /* ---- ジュエリーの絵 ---- */
+  function earringArt() {
+    const one = cx => `
+      <path d="M${cx} 50 C${cx} 26 ${cx + 20} 22 ${cx + 22} 38" fill="none" stroke="url(#gold)" stroke-width="3" stroke-linecap="round"/>
+      <line x1="${cx}" y1="50" x2="${cx}" y2="68" stroke="url(#gold)" stroke-width="2.5"/>
+      <circle cx="${cx}" cy="52" r="5" fill="url(#goldBall)"/>
+      <circle cx="${cx}" cy="68" r="3.5" fill="none" stroke="url(#gold)" stroke-width="2"/>
+      ${nest('topaz', cx, 92, 50)}`;
+    return `<svg class="art" viewBox="0 0 200 150" aria-hidden="true">${one(62)}${one(138)}</svg>`;
+  }
+  function ringArt() {
+    return `<svg class="art" viewBox="0 0 200 150" aria-hidden="true">
+      <ellipse cx="100" cy="100" rx="50" ry="36" fill="none" stroke="#4d3709" stroke-width="12"/>
+      <ellipse cx="100" cy="100" rx="50" ry="36" fill="none" stroke="url(#gold)" stroke-width="9"/>
+      <ellipse cx="100" cy="100" rx="45.5" ry="31.5" fill="none" stroke="#fff3c9" stroke-opacity=".35" stroke-width="1.2"/>
+      <path d="M86 70 L114 70 L108 58 L92 58Z" fill="url(#gold)"/>
+      ${nest('ruby', 100, 38, 64)}
+      <circle cx="86" cy="22" r="3.4" fill="url(#goldBall)"/><circle cx="114" cy="22" r="3.4" fill="url(#goldBall)"/>
+      <circle cx="86" cy="56" r="3.4" fill="url(#goldBall)"/><circle cx="114" cy="56" r="3.4" fill="url(#goldBall)"/>
+    </svg>`;
+  }
+  function tiaraArt() {
+    const B = t => [(1 - t) ** 2 * 18 + 2 * (1 - t) * t * 100 + t * t * 182, (1 - t) ** 2 * 128 + 2 * (1 - t) * t * 88 + t * t * 128];
+    let pearls = '';
+    for (let t = .06; t <= .95; t += .08) { const [x, y] = B(t); pearls += `<circle cx="${x.toFixed(1)}" cy="${(y - 1).toFixed(1)}" r="4.2" fill="url(#pearl)"/>`; }
+    return `<svg class="art" viewBox="0 0 200 150" aria-hidden="true">
+      <path d="M18 128 Q100 88 182 128" fill="none" stroke="#4d3709" stroke-width="9" stroke-linecap="round"/>
+      <path d="M18 128 Q100 88 182 128" fill="none" stroke="url(#gold)" stroke-width="6" stroke-linecap="round"/>
+      <path d="M30 118 C46 98 58 90 66 102 C76 74 88 58 100 46 C112 58 124 74 134 102 C142 90 154 98 170 118" fill="none" stroke="url(#gold)" stroke-width="3.5" stroke-linejoin="round"/>
+      <path d="M48 112 C60 100 70 104 76 108 M152 112 C140 100 130 104 124 108" fill="none" stroke="url(#gold)" stroke-width="2"/>
+      ${pearls}
+      ${nest('amethyst', 64, 92, 28)}${nest('amethyst', 136, 92, 28)}
+      ${nest('sapphire', 100, 66, 50)}
+      <circle cx="100" cy="30" r="5" fill="url(#pearl)"/>
+    </svg>`;
+  }
+
+  /* ---- 材料置き場 ---- */
+  const tray = document.getElementById('tray');
+  tray.innerHTML = Object.entries(GEMS).map(([k, g]) => `
+    <button class="slot" type="button" id="slot-${k}" data-key="${k}" aria-pressed="false" aria-label="${g.name} 残り${g.count}個">
+      <span class="count">${g.count}</span>
+      <span class="stone">${gemSVG(k)}</span>
+      <span class="name">${g.name}</span>
+      <span class="cut">${g.cut}</span>
+    </button>`).join('');
+
+  const sel = new Set();
+  const selText = document.getElementById('selText');
+  const takeBtn = document.getElementById('takeBtn');
+  const toast = document.getElementById('toast');
+  let toastTimer;
+  const say = m => { toast.textContent = m; clearTimeout(toastTimer); toastTimer = setTimeout(() => toast.textContent = '', 3200); };
+  function update() {
+    tray.querySelectorAll('.slot').forEach(b => b.setAttribute('aria-pressed', sel.has(b.dataset.key) ? 'true' : 'false'));
+    const names = [...sel].map(k => GEMS[k].name);
+    selText.textContent = names.length ? `選択中：${names.join('・')}（あと${3 - names.length}つ選べます）` : 'まだ選んでいません';
+    takeBtn.disabled = names.length === 0;
+  }
+  tray.addEventListener('click', e => {
+    const b = e.target.closest('.slot'); if (!b) return;
+    const k = b.dataset.key;
+    if (k === 'opal') { say('オパールは、カードを「予約」したときにだけもらえます'); return; }
+    if (sel.has(k)) sel.delete(k);
+    else if (sel.size < 3) sel.add(k);
+    else { say('ちがう色の宝石は3つまでです'); return; }
+    update();
+  });
+  takeBtn.addEventListener('click', () => {
+    say(`見本なので、実際にはとれません（${[...sel].map(k => GEMS[k].name).join('・')}）`);
+    sel.clear(); update();
+  });
+
+  /* ---- カード ---- */
+  const CARDS = [
+    { lv: 1, pts: 0, bonus: 'topaz', name: '蜂蜜色のしずく', kind: 'ピアス', art: earringArt, cost: [['emerald', 2], ['ruby', 1]], affordable: true },
+    { lv: 2, pts: 2, bonus: 'ruby', name: '深紅の誓い', kind: '指輪', art: ringArt, cost: [['sapphire', 3], ['topaz', 2], ['amethyst', 2]] },
+    { lv: 3, pts: 4, bonus: 'sapphire', name: '夜明けの冠', kind: 'ティアラ', art: tiaraArt, cost: [['emerald', 6], ['amethyst', 3], ['ruby', 3]] }
+  ];
+  const roman = ['', 'Ⅰ', 'Ⅱ', 'Ⅲ'];
+  document.getElementById('cards').innerHTML = CARDS.map(c => `
+    <article class="card lv${c.lv}${c.affordable ? ' affordable' : ''}" aria-label="${c.name}（${c.kind}） ${c.pts}点">
+      <div class="head">
+        <span class="pts">${c.pts || ''}</span>
+        <span class="lv">${roman[c.lv]}</span>
+        <span class="bonus">${gemSVG(c.bonus)}</span>
+      </div>
+      ${c.art()}
+      <h3>${c.name}</h3>
+      <p class="kind">${c.kind}</p>
+      <ul class="cost">${c.cost.map(([k, n]) => `<li><span class="ic">${gemSVG(k, true)}</span>${n}</li>`).join('')}</ul>
+      ${c.affordable ? '<span class="chip">買える</span>' : ''}
+    </article>`).join('');
+
+  /* ---- 特別注文 ---- */
+  const ORDERS = [
+    { title: '王妃の舞踏会', text: 'ルビーとアメジストのジュエリーを4つずつ', need: [['ruby', 4], ['amethyst', 4]] },
+    { title: '港の商人組合', text: 'サファイア・エメラルド・トパーズのジュエリーを3つずつ', need: [['sapphire', 3], ['emerald', 3], ['topaz', 3]] }
+  ];
+  document.getElementById('orders').innerHTML = ORDERS.map(o => `
+    <article class="order">
+      <h3>${o.title}</h3>
+      <p>${o.text}</p>
+      <div class="need">${o.need.map(([k, n]) => `<span><span class="ic">${gemSVG(k, true)}</span>×${n}</span>`).join('')}</div>
+      <div class="seal" aria-label="3点">3</div>
+    </article>`).join('');
+
+  /* ---- 設定 ---- */
+  const motion = document.getElementById('motion');
+  try { if (localStorage.getItem('hoseki-still') === '1') { motion.checked = false; document.body.classList.add('still'); } } catch (e) {}
+  motion.addEventListener('change', () => {
+    document.body.classList.toggle('still', !motion.checked);
+    try { localStorage.setItem('hoseki-still', motion.checked ? '0' : '1'); } catch (e) {}
+  });
+})();
+</script>
